@@ -2,10 +2,21 @@
 
 供队友赛前快速核对。以赛场当场页面和每题题面为准。 [官方初赛](https://competition.iquestlab.com/contests/preliminary-round)
 
-## CUDA 要检查哪些头文件？
+## 哪些 CUDA 头文件容易导致编译错误？
 
-- 常用基础头文件有 `<cuda_runtime.h>`、`<stdint.h>`、`<math.h>`。使用 FP16 或 BF16 时分别核对 `<cuda_fp16.h>`、`<cuda_bf16.h>`。使用 FP8、协作组或矩阵指令时再核对 `<cuda_fp8.h>`、`<cooperative_groups.h>`、`<mma.h>`。 [NVIDIA FP16 文档](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__INTRINSIC__HALF.html) · [NVIDIA BF16 文档](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__INTRINSIC__BFLOAT16.html)
-- 提交前扫描整份源码的 `#include`，包括条件分支。每个头文件和库调用都按当题白名单核对。只需要无穷大时，优先核对能否使用 `<math.h>` 的 `INFINITY`。源文件能在本机编译后，再用赛场 Run 检查当场工具链与接口。
+从当题模板的头文件开始，每次只加实际用到的一项。优先排查下面几个有代表性的情况。
+
+| 可疑头文件或报错 | 怎么修 |
+|---|---|
+| `<math_constants.h>`、`<cublasLt.h>` | 赛前说明的直接引用白名单未列出这两个 Toolkit 头文件。为用 `CUDART_INF_F` 添加 `<math_constants.h>` 曾触发练习赛预检。只需要无穷大时，用当题允许的 `<math.h>` 和 `INFINITY`。用到 cuBLASLt 时，按当题规定改为允许的原语或自编算子。 |
+| `<cub/device/device_histogram.cuh>`、`<cub/block/block_histogram.cuh>` | 两个头文件同时引入曾在练习赛被拦截。当前白名单确认后再引入 CUB。需要直方图或扫描时，可用题目允许的 CUDA 原语实现。 |
+| `<chrono>`、`<atomic>`、`<time.h>` | 练习赛出现过这些主机诊断依赖的拦截。计时和主机同步辅助代码留在本机测试程序。简单设备端原子累加可核对当题规则和数据类型，再用 `atomicAdd`。 |
+| `namespace "std" has no member "memcpy"` | 显式加当题允许的 `<cstring>` 供 `std::memcpy` 使用。练习赛曾在合并诊断代码时漏掉这一项，单独补回后 Run 通过。 |
+| `No such file or directory`，或 `__half` 等类型未声明 | 核对拼写、大小写和后缀。FP16 用 `<cuda_fp16.h>`，BF16 用 `<cuda_bf16.h>`，FP8 用 `<cuda_fp8.h>`。例如把 `cuda_bfloat16.h` 改成 `cuda_bf16.h`。按白名单写公开的 `.h` 入口。 |
+
+看到 `allowed bundled or standard header` 时，检查提交文件中直接写出的全部 `#include`。练习赛曾拦截关闭的条件分支里的 `<time.h>`，赛场版本应去掉这类未用依赖。若首条是 `undefined reference` 或 `undefined symbol`，优先核对链接和 API 权限。头文件、库调用和赛场链接方式分别核对，尤其是 `<cublas_v2.h>`、cuBLASLt 与编译命令里的 `-lcublas`。 [NVIDIA cuBLAS 文档](https://docs.nvidia.com/cuda/cublas/index.html)
+
+提交前可用 `rg -n "^\s*#\s*include\b" solution.cu` 列出直接引用。先修第一条错误，再用同一份完整源码 Run。 [NVIDIA FP16 文档](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__INTRINSIC__HALF.html) · [NVIDIA BF16 文档](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__INTRINSIC__BFLOAT16.html) · [NVIDIA FP8 文档](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8__MISC.html)
 
 ## Run 通过后怎样 Submit？
 
