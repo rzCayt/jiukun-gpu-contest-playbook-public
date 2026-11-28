@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+.local-reviews/
+__pycache__/
+*.key
