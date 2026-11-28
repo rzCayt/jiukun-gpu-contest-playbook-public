@@ -22,16 +22,17 @@ CREDENTIAL = re.compile(
     r"github_pat_[A-Za-z0-9_]{25,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)"
 )
 OPENING_CONTEXT = (
+    "PLAYBOOK.md",
     "docs/FAQ-正式赛速查.md",
     "docs/01-赛制与开赛卡.md",
-    "docs/02-五题协作与Astra续审.md",
+    "docs/02-独立架构评审.md",
     "skills/contest-score-collaboration/SKILL.md",
     "skills/astra-independent-review/SKILL.md",
     "prompts/01-开赛与快速提问.md",
     "prompts/03-Astra-续审与二意见.md",
     "prompts/04-队友交接与送评.md",
-    "prompts/05-本地Astra总控开场.md",
-    "prompts/06-本地Sol题目派单.md",
+    "prompts/05-评测协调开场.md",
+    "prompts/06-题目负责人派单.md",
     "originals/pro/竞赛通用提示词(1).md",
 )
 REVIEW_FIELDS = ("priority", "primary", "alternative", "correctness", "experiment", "discard_if")

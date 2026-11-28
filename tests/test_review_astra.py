@@ -66,7 +66,7 @@ class AstraSessionTests(unittest.TestCase):
     def test_opening_includes_all_five_and_the_full_rules(self):
         brief = "Synthetic intake.\n" + "\n".join(f"## {p}\nData for {p}." for p in review_astra.PROBLEMS)
         packet, prior_turns = review_astra.session_packet(self.directory(), "ALL", brief, [], False, "medium")
-        self.assertIn(review_astra.read_text(review_astra.ROOT / review_astra.OPENING_CONTEXT[0]),
+        self.assertIn(review_astra.read_text(review_astra.ROOT / "docs" / "FAQ-正式赛速查.md"),
                       packet["instructions"])
         self.assertEqual(packet["input"], [{"role": "user", "content": brief}])
         self.assertEqual(prior_turns, 0)
